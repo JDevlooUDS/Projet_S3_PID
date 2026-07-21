@@ -1,21 +1,42 @@
-#include <Arduino.h>
+#include <pontH.h>
+#include <sepic.h>
 
-unsigned long now = 0.0;
-unsigned long elapsedTime = 0.0;
-unsigned long prevTime = 0.0;
-
-double computePID(double input) {
-    now = millis();
-    elapsedTime = (double)(now - prevTime);
-    double output = 0.0;
-    return output;
+void updateOutputVoltage() {
+    int dutyCycle = readPot() / 4;
+    updateDutyCycle(dutyCycle);
 }
 
+void updateRotationSide() {
+    int side = readSwitch();
+    if (side != currentSide) changeSide(side);
+}
+
+typedef struct task {
+    void (*run)(void);
+    uint32_t interval_ms;
+    uint32_t last_ms;
+} task;
+
+static task tasks[] = {
+    {updateOutputVoltage, 500, 0},
+    {updateRotationSide, 500, 0}
+};
+
+int getArraySize(task array[]) {
+    return sizeof(array)/sizeof(array[0]);
+}
 
 void setup() {
-    Serial.begin(9600);
+    setupPontH();
+    setupSepic();
 }
 
 void loop() {
-    Serial.write("UwU");
+    uint32_t now = millis();
+    for (int i = 0; i < getArraySize(tasks); i++) {
+        if (now - tasks[i].last_ms >= tasks[i].interval_ms) {
+            tasks[i].last_ms = now;
+            tasks[i].run();
+        }
+    }
 }
