@@ -2,13 +2,17 @@
 #include <sepic.h>
 
 void updateOutputVoltage() {
-    int dutyCycle = readPot() / 4;
+    int dutyCycle = readEncoder() / 4;
     updateDutyCycle(dutyCycle);
 }
 
 void updateRotationSide() {
     int side = readSwitch();
     if (side != currentSide) changeSide(side);
+}
+
+void updateCharger() {
+    updatePID();
 }
 
 typedef struct task {
@@ -18,8 +22,9 @@ typedef struct task {
 } task;
 
 static task tasks[] = {
-    {updateOutputVoltage, 500, 0},
-    {updateRotationSide, 500, 0}
+    {updateOutputVoltage, 100, 0},
+    {updateRotationSide, 100, 0},
+    {updateCharger, 10, 0}
 };
 
 int getArraySize(task array[]) {
