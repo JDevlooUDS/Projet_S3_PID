@@ -25,7 +25,7 @@ int readBatteryCurrent() {
     return analogRead(I_BATT);
 }
 
-int readBatteryTemp() {
+int readTemp() {
     return analogRead(T_BATT);
 }
 
@@ -57,7 +57,7 @@ void updatePID() {
     errSumI += err_i * dt;
 
     float i_term_i = Ki_i * errSumI;
-    i_term_v = constrain(i_term_i, 0.0, PWM_MAX);
+    i_term_i = constrain(i_term_i, 0.0, PWM_MAX);
 
     if (Ki_i > 0) {
         errSumI = i_term_i / Ki_i;

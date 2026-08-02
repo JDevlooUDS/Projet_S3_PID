@@ -10,7 +10,7 @@
 
 #include <Arduino.h>
 
-const float TARGET_VOLTAGE = 14.6;
+const float TARGET_VOLTAGE = 14.7;
 const float TARGET_CURRENT = 0.3;
 
 const float PWM_MIN = 8;
@@ -28,7 +28,7 @@ void setupSepic();
 
 int readBatteryVoltage();
 int readBatteryCurrent();
-int readBatteryTemp();
+int readTemp();
 
 void updatePID();
 

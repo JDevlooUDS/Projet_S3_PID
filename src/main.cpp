@@ -1,6 +1,8 @@
 #include <pontH.h>
 #include <sepic.h>
 
+bool overheat = false;
+
 void updateOutputVoltage() {
     int dutyCycle = readEncoder() / 4;
     updateDutyCycle(dutyCycle);
@@ -9,6 +11,17 @@ void updateOutputVoltage() {
 void updateRotationSide() {
     int side = readSwitch();
     if (side != currentSide) changeSide(side);
+}
+
+void verifyTemp() {
+    if (readTemp > 0) {
+        overheat = true;
+        ALI_REG = 0;
+        AHI_REG = 0;
+        BLI_REG = 0;
+        BHI_REG = 0;
+        MOSFET_REG = 0;
+    }
 }
 
 void updateCharger() {
@@ -24,7 +37,7 @@ typedef struct task {
 static task tasks[] = {
     {updateOutputVoltage, 100, 0},
     {updateRotationSide, 100, 0},
-    {updateCharger, 10, 0}
+    {verifyTemp, 100, 0}
 };
 
 int getArraySize(task array[]) {
@@ -37,6 +50,7 @@ void setup() {
 }
 
 void loop() {
+    if (overheat) return;
     uint32_t now = millis();
     for (int i = 0; i < getArraySize(tasks); i++) {
         if (now - tasks[i].last_ms >= tasks[i].interval_ms) {
@@ -44,4 +58,5 @@ void loop() {
             tasks[i].run();
         }
     }
+    updateCharger();
 }
